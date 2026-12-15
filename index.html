@@ -370,15 +370,16 @@ body.furi-off rt{display:none}
 .axis-lab{position:absolute;font-size:12px;font-weight:850;color:#42506a;background:rgba(255,255,255,.88);padding:0 5px;border-radius:4px;z-index:2}
 .lab-top{left:51%;top:0}
 .lab-right{right:0;top:48%}
-.zone-py0{left:38%;top:8%;width:24%}
+.zone-py0{left:40%;top:10%;width:20%}
 .zone-py1{left:29%;top:37%;width:42%}
 .zone-py2{left:17%;top:66%;width:66%}
-.zone-cc2{left:27%;top:1.5%;width:46%}
-.zone-cc1{left:29%;top:15%;width:42%}
-.zone-cc0{left:33%;top:36%;width:34%}
-.zone-bf0{left:3%;top:13%;width:33%}
-.zone-bf2{left:64%;top:13%;width:33%}
+.zone-cc2{left:33%;top:1.5%;width:34%}
+.zone-cc1{left:34%;top:15%;width:32%}
+.zone-cc0{left:37%;top:36%;width:26%}
+.zone-bf0{left:6%;top:13%;width:29%}
+.zone-bf2{left:65%;top:13%;width:29%}
 .zone-bf1{left:27%;top:84%;width:46%}
+.bf-topic{position:absolute;left:50%;top:13%;transform:translateX(-50%);height:63%;writing-mode:vertical-rl;font-size:13px;font-weight:850;color:#42506a;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:2}
 .zone-y0{left:29%;top:3%;width:42%}
 .zone-y1{left:2%;top:55%;width:40%}
 .zone-y2{left:58%;top:55%;width:40%}
@@ -822,12 +823,12 @@ body.furi-off rt{display:none}
 .stage-fish .zval{font-size:12.5px}
 .zone-fb1{top:56%}
 .stage-pyr .zval{font-size:12px;line-height:1.45}
-.zone-py1{left:32%;width:36%;top:38%}
-.zone-py2{left:21%;width:58%;top:65%}
+.zone-py1{left:35%;width:30%;top:38%}
+.zone-py2{left:26%;width:48%;top:65%}
 .stage-conc .zval{font-size:12.5px;line-height:1.45}
 .zone-cc1{top:18.5%}
-.stage-venn .zone-a{left:5%;top:19%;width:28%}
-.stage-venn .zone-b{left:67%;top:19%;width:28%}
+.stage-venn .zone-a{left:7%;top:19%;width:25%}
+.stage-venn .zone-b{left:68%;top:19%;width:25%}
 .stage-venn .zone-c{top:23%}
 .axis-lab{max-width:104px;font-size:11.5px;line-height:1.35;white-space:normal;word-break:break-word}
 .lab-top{left:auto;right:51.5%;top:.8%;transform:none;text-align:right}
@@ -1146,7 +1147,7 @@ function stageFishbone(){
 }
 function stageCoordinate(){
  const r0=(currentState.blocks[0]||[])[0]||{};
- const svg='<svg class="stage-art" viewBox="0 0 560 560" aria-hidden="true"><defs><marker id="arrW" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#42506a"/></marker></defs><line x1="280" y1="552" x2="280" y2="8" stroke="#42506a" stroke-width="3" marker-end="url(#arrW)"/><line x1="280" y1="8" x2="280" y2="552" stroke="#42506a" stroke-width="3" marker-end="url(#arrW)"/><line x1="8" y1="280" x2="552" y2="280" stroke="#42506a" stroke-width="3" marker-end="url(#arrW)"/></svg>';
+ const svg='<svg class="stage-art" viewBox="0 0 560 560" aria-hidden="true"><defs><marker id="arrW" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#42506a"/></marker></defs><line x1="280" y1="552" x2="280" y2="8" stroke="#42506a" stroke-width="3" marker-end="url(#arrW)"/><line x1="8" y1="280" x2="552" y2="280" stroke="#42506a" stroke-width="3" marker-end="url(#arrW)"/></svg>';
  return '<div class="stage stage-coord">'+svg+'<div class="axis-lab lab-top zval" data-diag="0-0-vertical" data-ph="縦軸">'+escapeHtml(r0.vertical||'')+'</div><div class="axis-lab lab-right zval" data-diag="0-0-horizontal" data-ph="横軸">'+escapeHtml(r0.horizontal||'')+'</div>'+zoneOf(1,'zone-ru')+zoneOf(2,'zone-lu')+zoneOf(3,'zone-ld')+zoneOf(4,'zone-rd')+'</div>';
 }
 function stagePyramid(){
@@ -1159,7 +1160,7 @@ function stageConcentric(){
 }
 function stageButterfly(){
  const svg='<svg class="stage-art" viewBox="0 0 640 400" aria-hidden="true"><ellipse cx="188" cy="178" rx="170" ry="152" fill="rgba(245,185,95,.45)" stroke="#dd9a3f" stroke-width="3"/><ellipse cx="452" cy="178" rx="170" ry="152" fill="rgba(110,180,230,.45)" stroke="#5b8dd0" stroke-width="3"/><rect x="302" y="52" width="36" height="252" rx="18" fill="#f4f6f9" stroke="#8a97a8" stroke-width="2.5"/></svg>';
- return '<div class="stage stage-bfly">'+svg+zoneOf(0,'zone-bf0')+zoneOf(2,'zone-bf2')+zoneOf(1,'zone-bf1')+'</div>';
+ return '<div class="stage stage-bfly">'+svg+'<div class="bf-topic stage-topic-val">'+escapeHtml(currentState.topic||'')+'</div>'+zoneOf(0,'zone-bf0')+zoneOf(2,'zone-bf2')+zoneOf(1,'zone-bf1')+'</div>';
 }
 function stageY(){
  const svg='<svg class="stage-art" viewBox="0 0 640 420" aria-hidden="true"><line x1="320" y1="200" x2="16" y2="16" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="200" x2="624" y2="16" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="200" x2="320" y2="404" stroke="#7d8ea6" stroke-width="3"/><circle cx="320" cy="200" r="10" fill="#4669a8"/></svg>';
@@ -2334,7 +2335,19 @@ function swapWith(otherRi){
  if(el)openEditor(el);else closeEditor(false);
 }
 diagram.addEventListener('click',e=>{
- const el=e.target.closest('[data-diag]');
+ let el=e.target.closest('[data-diag]');
+ if(!el){
+  // カードの余白をタップしても、そのカードの書き込みを開く
+  let node=e.target;
+  for(let depth=0;depth<5&&node&&node!==diagram;depth++){
+   const slots=node.querySelectorAll?node.querySelectorAll('[data-diag]'):[];
+   if(slots.length&&slots.length<=4&&!node.classList.contains('stage')){
+    el=[...slots].find(s=>!s.textContent.trim())||slots[0];
+    break;
+   }
+   node=node.parentElement;
+  }
+ }
  if(!el)return;
  if(openEditor(el)){e.stopPropagation();e.preventDefault();}
 },true);
