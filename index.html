@@ -1146,7 +1146,7 @@ function renderBlock(b,bi){
  const rows=currentState.blocks[bi]||[];
  const th=blockTitleHelp(b,bi);const bTitle=th[0],bHelp=th[1];
  const entries=rows.map((row,ri)=>{
-  const fields=b.fields.map(f=>{const named=(activeTool.id==='compare'&&(f.id==='a'||f.id==='b')&&(currentState.labels[f.id]||'').trim())?currentState.labels[f.id].trim():f.label;return '<div class="field"><label>'+rubify(named)+'</label><textarea data-block="'+bi+'" data-row="'+ri+'" data-field="'+f.id+'" placeholder="'+escapeHtml(f.placeholder||'')+'">'+escapeHtml(row[f.id]||'')+'</textarea></div>';}).join('');
+  const fields=b.fields.map(f=>{const named=(activeTool.id==='compare'&&(f.id==='a'||f.id==='b')&&(currentState.labels[f.id]||'').trim())?currentState.labels[f.id].trim():f.label;const taId='ta-'+bi+'-'+ri+'-'+f.id;return '<div class="field"><label for="'+taId+'">'+rubify(named)+'</label><textarea id="'+taId+'" data-block="'+bi+'" data-row="'+ri+'" data-field="'+f.id+'" placeholder="'+escapeHtml(f.placeholder||'')+'">'+escapeHtml(row[f.id]||'')+'</textarea></div>';}).join('');
   return '<div class="entry"><div class="entry-top"><span class="entry-label">'+rubify(bTitle)+' '+String(ri+1).padStart(2,'0')+'</span>'+(b.repeat?'<button type="button" class="remove-entry" data-remove="'+bi+'" data-row="'+ri+'" aria-label="この項目を削除">削除</button>':'')+'</div>'+fields+'</div>';
  }).join('');
  const visual=visualOf(bi);
@@ -1359,6 +1359,13 @@ function renderDiagram(){
  }).join('');
  }
  $('diagramTopic').textContent=currentState.topic||'';
+ d.querySelectorAll('[data-diag]').forEach(el=>{
+  const p=el.dataset.diag.split('-');const bi=Number(p[0]),field=p.slice(2).join('-');
+  const blk=activeTool.blocks[bi];if(!blk)return;
+  const f=blk.fields.find(x=>x.id===field);
+  el.setAttribute('tabindex','0');el.setAttribute('role','button');
+  el.setAttribute('aria-label',blockTitleHelp(blk,bi)[0]+(f?'｜'+f.label:'')+'を書く');
+ });
 }
 function openGuideView(){
  if(!activeTool)return;
@@ -2374,6 +2381,11 @@ function swapWith(otherRi){
  const el=document.querySelector('#diagram [data-diag="'+cur.bi+'-'+otherRi+'-'+cur.field+'"]');
  if(el)openEditor(el);else closeEditor(false);
 }
+diagram.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const el=e.target.closest&&e.target.closest('[data-diag]');
+ if(el&&openEditor(el)){e.stopPropagation();e.preventDefault();}
+},true);
 diagram.addEventListener('click',e=>{
  let el=e.target.closest('[data-diag]');
  if(!el){
