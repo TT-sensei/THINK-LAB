@@ -514,6 +514,9 @@ body.furi-off rt{display:none}
 
 
 .mind-node .zval:empty,.web-node .zval:empty,.jelly-reason.zval:empty,.jelly-example.zval:empty,.concept-node.zval:empty,.concept-rel .zval:empty{display:block}
+.concept-elbow{position:absolute;left:-27px;top:-40px;width:24px;height:calc(50% + 40px);border-left:3px solid #9db4d4;border-bottom:3px solid #9db4d4;border-bottom-left-radius:12px;pointer-events:none}
+.concept-node.linked{box-shadow:inset 0 0 0 2px var(--word-color,#8da5c7)}
+.concept-node.linked:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--word-color,#8da5c7);flex:none;margin-right:6px}
 .concept-rel .zval:empty:after{content:"関係";color:#ae9d7b}
 
 
@@ -1222,10 +1225,28 @@ function stageMindmap(){
 }
 function stageConcept(){
  const rows=currentState.blocks[0]||[];
+ // 同じ言葉が現れたら、つながりとして色と段差で見せる
+ const wordCount={},wordColor={};
+ rows.forEach(r=>{[r.from,r.to].forEach(w=>{const k=(w||'').trim();if(k)wordCount[k]=(wordCount[k]||0)+1;});});
+ Object.keys(wordCount).filter(k=>wordCount[k]>1).forEach((k,i)=>{wordColor[k]=NODE_PALETTE[i%8].line;});
+ const depths=[];
+ rows.forEach((row,i)=>{
+  const from=(row.from||'').trim();let d=0;
+  if(from){
+   for(let j=i-1;j>=0;j--){if((rows[j].to||'').trim()===from){d=depths[j]+1;break;}}
+   if(!d)for(let j=i-1;j>=0;j--){if((rows[j].from||'').trim()===from){d=depths[j];break;}}
+  }
+  depths.push(Math.min(d,4));
+ });
+ const node=(i,field,val,cls)=>{
+  const k=(val||'').trim(),c=wordColor[k];
+  return '<div class="concept-node '+cls+' zval'+(c?' linked':'')+'" data-diag="0-'+i+'-'+field+'"'+(c?' style="--word-color:'+c+'"':'')+'>'+escapeHtml(val||'')+'</div>';
+ };
  const cards=rows.map((row,i)=>{
-  return '<div class="concept-row"><div class="concept-node zval" data-diag="0-'+i+'-from">'+escapeHtml(row.from||'')+'</div><div class="concept-rel"><span class="zval" data-diag="0-'+i+'-relation">'+escapeHtml(row.relation||'')+'</span></div><div class="concept-node to zval" data-diag="0-'+i+'-to">'+escapeHtml(row.to||'')+'</div></div>';
+  const d=depths[i];
+  return '<div class="concept-row" style="margin-left:calc(2% + '+(d*44)+'px);width:calc(96% - '+(d*44)+'px)">'+(d?'<span class="concept-elbow" aria-hidden="true"></span>':'')+node(i,'from',row.from,'')+'<div class="concept-rel"><span class="zval" data-diag="0-'+i+'-relation">'+escapeHtml(row.relation||'')+'</span></div>'+node(i,'to',row.to,'to')+'</div>';
  }).join('');
- return '<div class="stage stage-concept"><div class="concept-backbone"></div>'+cards+'</div>';
+ return '<div class="stage stage-concept">'+cards+'</div>';
 }
 
 
@@ -1460,7 +1481,7 @@ $('categoryTabs').addEventListener('click',e=>{const b=e.target.closest('[data-c
 $('toolGrid').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const spec=specs.find(x=>x.id===b.dataset.open);if(spec)openToolFromList(spec);});
 $('quickPicks').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const spec=specs.find(x=>x.id===b.dataset.open);if(spec)openToolFromList(spec);});
 $('topicInput').addEventListener('input',e=>{if(!currentState)return;currentState.topic=e.target.value;$('diagramTopic').textContent=e.target.value;document.querySelectorAll('.stage-topic-val').forEach(el=>el.textContent=e.target.value);saveState();});
-$('blocks').addEventListener('input',e=>{const t=e.target;if(!t.matches('textarea[data-block]'))return;const bi=Number(t.dataset.block),ri=Number(t.dataset.row),field=t.dataset.field;if(currentState.blocks[bi]&&currentState.blocks[bi][ri]){currentState.blocks[bi][ri][field]=t.value;const dv=document.querySelector('[data-diag="'+bi+'-'+ri+'-'+field+'"]');if(dv)dv.textContent=t.value;updateThoughtProgress();updateStepGuide();saveState();}});
+$('blocks').addEventListener('input',e=>{const t=e.target;if(!t.matches('textarea[data-block]'))return;const bi=Number(t.dataset.block),ri=Number(t.dataset.row),field=t.dataset.field;if(currentState.blocks[bi]&&currentState.blocks[bi][ri]){currentState.blocks[bi][ri][field]=t.value;const dv=document.querySelector('[data-diag="'+bi+'-'+ri+'-'+field+'"]');if(dv)dv.textContent=t.value;if(activeTool.id==='concept')renderDiagram();updateThoughtProgress();updateStepGuide();saveState();}});
 $('blocks').addEventListener('click',e=>{
  const add=e.target.closest('[data-add]');if(add){const bi=Number(add.dataset.add),b=activeTool.blocks[bi];currentState.blocks[bi].push(Object.fromEntries(b.fields.map(f=>[f.id,''])));$('blocks').innerHTML=activeTool.blocks.map(renderBlock).join('');renderDiagram();updateThoughtProgress();updateStepGuide();saveState();}
  const rem=e.target.closest('[data-remove]');if(rem){if(!window.confirm('この項目を削除しますか？入力した内容も消えます。'))return;const bi=Number(rem.dataset.remove),ri=Number(rem.dataset.row);if(currentState.blocks[bi].length<=1){currentState.blocks[bi][ri]=Object.fromEntries(activeTool.blocks[bi].fields.map(f=>[f.id,'']));}else currentState.blocks[bi].splice(ri,1);$('blocks').innerHTML=activeTool.blocks.map(renderBlock).join('');renderDiagram();updateThoughtProgress();updateStepGuide();saveState();}
