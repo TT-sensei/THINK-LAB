@@ -358,9 +358,9 @@ body.furi-off rt{display:none}
 .stage-venn .zone-a{left:2%;top:15%;width:30%}
 .stage-venn .zone-c{left:36.5%;top:19%;width:27%}
 .stage-venn .zone-b{left:68%;top:15%;width:30%}
-.zone-fb0{left:2%;top:2%;width:27%}
-.zone-fb1{left:25%;top:56%;width:27%}
-.zone-fb2{left:43%;top:2%;width:27%}
+.zone-fb0{left:1%;top:4%;width:20%}
+.zone-fb1{left:52%;top:56%;width:24%}
+.zone-fb2{left:40%;top:4%;width:20%}
 .zone-head{left:81%;top:32%;width:18%}
 .zone-head .stage-topic-val{font-size:12.5px;font-weight:750;word-break:break-word;line-height:1.45}
 .zone-lu{left:3%;top:3%;width:44%}
@@ -379,9 +379,9 @@ body.furi-off rt{display:none}
 .zone-bf0{left:3%;top:13%;width:33%}
 .zone-bf2{left:64%;top:13%;width:33%}
 .zone-bf1{left:27%;top:84%;width:46%}
-.zone-y0{left:1%;top:2%;width:33%}
-.zone-y1{left:66%;top:2%;width:33%}
-.zone-y2{left:33%;top:60%;width:34%}
+.zone-y0{left:29%;top:3%;width:42%}
+.zone-y1{left:2%;top:55%;width:40%}
+.zone-y2{left:58%;top:55%;width:40%}
 .diagram .thought-block{background:transparent;border:0;box-shadow:none}
 .diagram .entry{background:rgba(255,255,255,.55);border:0;box-shadow:none}
 @media print{
@@ -820,7 +820,7 @@ body.furi-off rt{display:none}
 /* Round 8 polish: how the diagrams read once text is in them. */
 .stage-fish{aspect-ratio:16/10}
 .stage-fish .zval{font-size:12.5px}
-.zone-fb1{top:55%}
+.zone-fb1{top:56%}
 .stage-pyr .zval{font-size:12px;line-height:1.45}
 .zone-py1{left:32%;width:36%;top:38%}
 .zone-py2{left:21%;width:58%;top:65%}
@@ -1140,8 +1140,8 @@ function stageVenn(){
  return '<div class="stage stage-venn"><svg class="stage-art" viewBox="0 0 640 480" aria-hidden="true"><circle cx="238" cy="252" r="182" fill="rgba(110,160,225,.38)" stroke="#5b8dd0" stroke-width="3"/><circle cx="402" cy="252" r="182" fill="rgba(110,195,130,.38)" stroke="#57a773" stroke-width="3"/></svg><div class="stage-pill pill-a">'+escapeHtml(nmA)+'</div><div class="stage-pill pill-b">'+escapeHtml(nmB)+'</div>'+zoneOf(0,'zone-a')+zoneOf(1,'zone-c')+zoneOf(2,'zone-b')+'</div>';
 }
 function stageFishbone(){
- const xs=[150,285,420];let lines='';
- xs.forEach((x,i)=>{const up=i!==1;lines+='<line x1="'+x+'" y1="180" x2="'+(x-78)+'" y2="'+(up?42:318)+'" stroke="#7d8ea6" stroke-width="3"/>';});
+ const xs=[210,330,460];let lines='';
+ xs.forEach((x,i)=>{const up=i!==1;lines+='<line x1="'+x+'" y1="180" x2="'+(x-70)+'" y2="'+(up?42:318)+'" stroke="#7d8ea6" stroke-width="3"/>';});
  return '<div class="stage stage-fish"><svg class="stage-art" viewBox="0 0 640 360" aria-hidden="true"><line x1="18" y1="180" x2="512" y2="180" stroke="#42506a" stroke-width="4"/>'+lines+'<path d="M512 180 L548 116 Q624 128 630 180 Q624 232 548 244 Z" fill="#eef3fa" stroke="#42506a" stroke-width="3"/></svg>'+zoneOf(0,'zone-fb0')+zoneOf(1,'zone-fb1')+zoneOf(2,'zone-fb2')+'<div class="zone zone-head"><div class="ztitle">結果</div><div class="stage-topic-val">'+escapeHtml(currentState.topic||'')+'</div></div></div>';
 }
 function stageCoordinate(){
@@ -1162,7 +1162,7 @@ function stageButterfly(){
  return '<div class="stage stage-bfly">'+svg+zoneOf(0,'zone-bf0')+zoneOf(2,'zone-bf2')+zoneOf(1,'zone-bf1')+'</div>';
 }
 function stageY(){
- const svg='<svg class="stage-art" viewBox="0 0 640 420" aria-hidden="true"><line x1="320" y1="205" x2="105" y2="55" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="205" x2="535" y2="55" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="205" x2="320" y2="398" stroke="#7d8ea6" stroke-width="3"/><circle cx="320" cy="205" r="10" fill="#4669a8"/></svg>';
+ const svg='<svg class="stage-art" viewBox="0 0 640 420" aria-hidden="true"><line x1="320" y1="200" x2="16" y2="16" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="200" x2="624" y2="16" stroke="#7d8ea6" stroke-width="3"/><line x1="320" y1="200" x2="320" y2="404" stroke="#7d8ea6" stroke-width="3"/><circle cx="320" cy="200" r="10" fill="#4669a8"/></svg>';
  return '<div class="stage stage-y">'+svg+zoneOf(0,'zone-y0')+zoneOf(1,'zone-y1')+zoneOf(2,'zone-y2')+'</div>';
 }
 
