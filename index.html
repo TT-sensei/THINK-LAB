@@ -540,8 +540,8 @@ body.furi-off rt{display:none}
 .process-step .process-check{margin-top:auto;padding-top:7px;border-top:1px dashed #dbe2eb;font-size:10px;color:#76849a;line-height:1.4;overflow-wrap:anywhere}
 .process-step .process-action:empty:after{content:"すること";color:#b5bfcd}
 .process-step .process-check:empty:after{content:"確認すること";color:#c2c9d3}
-.process-step:not(:nth-child(3n)):after{content:"";position:absolute;right:-13px;top:50%;width:13px;height:2px;background:#9aacbf;z-index:3}
-.process-step:not(:nth-child(3n)):before{content:"";position:absolute;right:-13px;top:calc(50% - 4px);width:7px;height:7px;border-top:2px solid #9aacbf;border-right:2px solid #9aacbf;transform:rotate(45deg);z-index:4}
+.process-step:not(:nth-child(3n)):not(:last-child):after{content:"";position:absolute;right:-13px;top:50%;width:13px;height:2px;background:#9aacbf;z-index:3}
+.process-step:not(:nth-child(3n)):not(:last-child):before{content:"";position:absolute;right:-13px;top:calc(50% - 4px);width:7px;height:7px;border-top:2px solid #9aacbf;border-right:2px solid #9aacbf;transform:rotate(45deg);z-index:4}
 .causal-map{display:grid;grid-template-columns:1fr 38px 1fr 38px 1fr;gap:7px;align-items:stretch;padding:7px 0}
 .causal-column{min-width:0;border:1px solid #e0e6ef;border-radius:14px;padding:10px;background:#fbfcfe}
 .causal-column:nth-child(1){background:#f4f7fc;border-color:#d7e1f0}
@@ -1190,8 +1190,8 @@ function stageMindmap(){
  return '<div class="stage-stack"><div class="stage stage-mindmap"><svg class="stage-art" viewBox="0 0 760 480" aria-hidden="true">'+paths+'</svg>'+nodes+'<div class="stage-center"><span class="center-kicker">MIND MAP</span><span class="center-value stage-topic-val">'+escapeHtml(currentState.topic||'')+'</span></div></div>'+(extra?'<div class="extra-thoughts"><div class="extra-heading">追加した考え</div>'+extra+'</div>':'')+'</div>';
 }function stageWebbing(){
  const rows=currentState.blocks[0]||[],visible=rows.slice(0,8),extras=rows.slice(8);
- const base=[[305,7],[535,78],[568,207],[535,337],[305,405],[75,337],[42,207],[75,78]];
- const paths=visible.map((row,i)=>{const [x,y]=base[i];const cx=x+75,cy=y+30;return '<path d="M380 240 Q '+((380+cx)/2)+' '+((240+cy)/2)+' '+cx+' '+cy+'" fill="none" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3" stroke-linecap="round"/>';}).join('');
+ const base=[[380,48],[592,106],[680,240],[592,374],[380,432],[168,374],[80,240],[168,106]];
+ const paths=visible.map((row,i)=>{const [x,y]=base[i];const cx=x,cy=y;return '<path d="M380 240 Q '+((380+cx)/2)+' '+((240+cy)/2)+' '+cx+' '+cy+'" fill="none" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3" stroke-linecap="round"/>';}).join('');
  const nodes=visible.map((row,i)=>{
   const [x,y]=base[i],c=NODE_PALETTE[i%8];
   return '<div class="web-node" style="'+pointStyle(x,y,150)+';--node-color:'+c.line+';background:'+c.fill+'"><strong class="zval" data-diag="0-'+i+'-word">'+escapeHtml(row.word||'')+'</strong><small class="zval" data-diag="0-'+i+'-link">'+escapeHtml(row.link||'')+'</small></div>';
@@ -1278,14 +1278,14 @@ function stageBrainstorm(){
  return '<div class="stage"><div class="idea-board">'+rows.map((r,i)=>'<div class="idea-note" style="--tilt:'+((i%3)-1)+'deg"><div class="idea-text">'+dataVal(0,i,'idea',r.idea,'アイデア')+'</div></div>').join('')+'</div></div>';
 }
 function stageImagemap(){
- const rows=currentState.blocks[0]||[],visible=rows.slice(0,8),extras=rows.slice(8),base=[[305,10],[535,78],[570,205],[535,330],[305,398],[75,330],[40,205],[75,78]];
- const lines=visible.map((r,i)=>{const x=base[i][0]+75,y=base[i][1]+29;return '<path d="M380 240 Q '+((380+x)/2)+' '+((240+y)/2)+' '+x+' '+y+'" fill="none" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3" stroke-dasharray="5 4"/>';}).join('');
+ const rows=currentState.blocks[0]||[],visible=rows.slice(0,8),extras=rows.slice(8),base=[[380,48],[592,106],[680,240],[592,374],[380,432],[168,374],[80,240],[168,106]];
+ const lines=visible.map((r,i)=>{const x=base[i][0],y=base[i][1];return '<path d="M380 240 Q '+((380+x)/2)+' '+((240+y)/2)+' '+x+' '+y+'" fill="none" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3" stroke-dasharray="5 4"/>';}).join('');
  const nodes=visible.map((r,i)=>{const c=NODE_PALETTE[i%8],x=base[i][0],y=base[i][1];return '<div class="web-node" style="'+pointStyle(x,y,150)+';--node-color:'+c.line+';background:'+c.fill+'"><strong>'+dataVal(0,i,'image',r.image,'思い浮かぶこと')+'</strong><small>'+dataVal(0,i,'memo',r.memo,'気づき・説明')+'</small></div>';}).join('');
  const extra=extras.map((r,i)=>'<div class="extra-thought"><span data-diag="0-'+(i+8)+'-image">'+escapeHtml(r.image||'')+'</span><span class="extra-detail" data-diag="0-'+(i+8)+'-memo">'+escapeHtml(r.memo||'')+'</span></div>').join('');
  return '<div class="stage-stack"><div class="stage stage-web"><svg class="stage-art" viewBox="0 0 760 480" aria-hidden="true">'+lines+'</svg>'+nodes+'<div class="stage-center"><span class="center-kicker">IMAGE MAP</span><span class="center-value stage-topic-val">'+escapeHtml(currentState.topic||'')+'</span></div></div>'+(extra?'<div class="extra-thoughts"><div class="extra-heading">追加したイメージ</div>'+extra+'</div>':'')+'</div>';
 }function stageKumade(){
- const rows=currentState.blocks[0]||[],visible=rows.slice(0,8),extras=rows.slice(8),base=[[305,5],[535,75],[570,205],[535,335],[305,405],[75,335],[40,205],[75,75]];
- const lines=visible.map((r,i)=>{const x=base[i][0]+75,y=base[i][1]+29;return '<path d="M380 240 L'+x+' '+y+'" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3.5" stroke-linecap="round"/>';}).join('');
+ const rows=currentState.blocks[0]||[],visible=rows.slice(0,8),extras=rows.slice(8),base=[[380,48],[592,106],[680,240],[592,374],[380,432],[168,374],[80,240],[168,106]];
+ const lines=visible.map((r,i)=>{const x=base[i][0],y=base[i][1];return '<path d="M380 240 L'+x+' '+y+'" stroke="'+NODE_PALETTE[i%8].line+'" stroke-width="3.5" stroke-linecap="round"/>';}).join('');
  const nodes=visible.map((r,i)=>{const c=NODE_PALETTE[i%8],x=base[i][0],y=base[i][1];return '<div class="web-node" style="'+pointStyle(x,y,150)+';--node-color:'+c.line+';background:'+c.fill+'"><strong>'+dataVal(0,i,'view',r.view,'観点')+'</strong><small>'+dataVal(0,i,'idea',r.idea,'考え・気づき')+'</small></div>';}).join('');
  const extra=extras.map((r,i)=>'<div class="extra-thought"><span data-diag="0-'+(i+8)+'-view">'+escapeHtml(r.view||'')+'</span><span class="extra-detail" data-diag="0-'+(i+8)+'-idea">'+escapeHtml(r.idea||'')+'</span></div>').join('');
  return '<div class="stage-stack"><div class="stage stage-web"><svg class="stage-art" viewBox="0 0 760 480" aria-hidden="true">'+lines+'</svg>'+nodes+'<div class="stage-center"><span class="center-kicker">VIEWPOINTS</span><span class="center-value stage-topic-val">'+escapeHtml(currentState.topic||'')+'</span></div></div>'+(extra?'<div class="extra-thoughts"><div class="extra-heading">追加した観点</div>'+extra+'</div>':'')+'</div>';
