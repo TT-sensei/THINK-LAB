@@ -2145,5 +2145,233 @@ if($('editorView').classList.contains('active')){
 })();
 </script>
 <!-- === /THINK LAB 使いやすさ改善モジュール === -->
+<!-- === THINK LAB 縦長対策＋図タップ直接入力＋右パネルなし（試作v4） === -->
+<style id="tl-compact-style">
+@media screen{
+ /* 前置きの圧縮 */
+ .wrap:has(.editor.active){padding-top:12px}
+ .editor-head{margin:0 0 10px}
+ .back-link{padding:2px 0}
+ .editor-title h1{font-size:21px}
+ .editor-grade{display:inline;margin:0 0 0 10px}
+ .guide-strip{padding:5px 14px;margin-bottom:10px}
+ .guide-strip img{width:36px;height:44px}
+ .guide-kicker{display:none}
+ .guide-copy p{margin:0}
+ .workbench{padding:12px 20px}
+ .paper-heading{display:none}
+ .tl-meta-bar{margin:0 0 8px;padding:4px 12px}
+ .topic-field{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:6px 12px}
+ .topic-field label{flex:none;margin:0}
+ .topic-field input{flex:1;padding:3px 2px}
+ .label-fields{margin-bottom:8px}
+ .label-field{display:flex;align-items:center;gap:10px;padding:5px 12px}
+ .label-field label{flex:none;margin:0}
+ .label-field input{flex:1;padding:3px 2px}
+ .step-strip{margin-bottom:8px;padding:6px 12px}
+ .step-sub{display:inline;margin-left:10px}
+ .tl-view-bar{position:sticky;top:74px;z-index:30;margin-bottom:8px;padding:5px 9px}
+ .tl-seg{display:none!important}
+ /* 右の入力パネルなし：図を全幅に（表系など図のないツールは今のまま） */
+ .split-wrap:not([hidden]){grid-template-columns:1fr!important}
+ .split-wrap:not([hidden]) .input-panel{display:none!important}
+ /* 図の空きスロット：タップして書ける場所を見せる */
+ #diagram [data-diag]:empty{display:block;min-height:24px;border:1.5px dashed #b7c8de;border-radius:8px;background:rgba(255,255,255,.6)}
+ #diagram [data-diag]:empty::after{content:'＋ かく';display:block;text-align:center;color:#8aa3c2;font-size:11px;font-weight:800;line-height:24px}
+ .tl-present-sheet [data-diag]:empty{border:0;background:transparent;min-height:0}
+ .tl-present-sheet [data-diag]:empty::after{content:''}
+ /* タップ直接入力エディタ */
+ #tlTapEdit{position:fixed;inset:0;z-index:80;background:rgba(18,28,44,.35)}
+ #tlTapEdit[hidden]{display:none}
+ .tl-te-card{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,94vw);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(18,30,49,.35);padding:14px}
+ .tl-te-label{font-size:12px;font-weight:850;color:#4669a8}
+ .tl-te-head{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
+ .tl-te-head img{width:44px;height:56px;object-fit:contain;object-position:center bottom;flex:none}
+ .tl-te-bubble{flex:1;background:#edf2fa;border:1px solid #dce5f3;border-radius:12px;padding:8px 12px}
+ .tl-te-help{font-size:14px;font-weight:700;color:#243956;margin-top:2px;line-height:1.5}
+ .tl-te-card textarea{width:100%;box-sizing:border-box;border:1.5px solid #b9c9de;border-radius:10px;padding:10px 12px;font-size:17px;line-height:1.6;font-family:inherit;resize:vertical;min-height:76px}
+ .tl-te-card textarea:focus{outline:2px solid #4669a8;outline-offset:1px}
+ .tl-te-actions{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+ .tl-te-actions button{border-radius:10px;padding:9px 14px;font-size:13px;font-weight:850;min-height:44px}
+ .tl-te-sub{border:1px solid #ccd8ea;background:#fff;color:#3d5375}
+ .tl-te-sub:disabled{opacity:.35}
+ #tlTeDelete{color:#bc5b5b;border-color:#ecc9c9}
+ .tl-te-spacer{flex:1}
+ #tlTeCancel{border:1px solid #ccd8ea;background:#fff;color:#3d5375;padding:9px 20px}
+ #tlTeOk{border:0;background:#243956;color:#fff;padding:9px 24px}
+}
+@media print{
+ #diagram [data-diag]:empty{border:0;background:transparent;min-height:0}
+ #diagram [data-diag]:empty::after{content:''}
+ #tlTapEdit{display:none!important}
+}
+</style>
+<div id="tlTapEdit" hidden>
+ <div class="tl-te-card" id="tlTeCard">
+  <div class="tl-te-head">
+   <img id="tlTeNavi" alt="" onerror="this.style.display='none'">
+   <div class="tl-te-bubble">
+    <div class="tl-te-label" id="tlTeLabel"></div>
+    <div class="tl-te-help" id="tlTeHelp"></div>
+   </div>
+  </div>
+  <textarea id="tlTeText" rows="3" aria-label="図に書く内容"></textarea>
+  <div class="tl-te-actions">
+   <button type="button" class="tl-te-sub" id="tlTeUp">↑ 上へ</button>
+   <button type="button" class="tl-te-sub" id="tlTeDown">↓ 下へ</button>
+   <button type="button" class="tl-te-sub" id="tlTeAdd">＋ もう1つ追加</button>
+   <button type="button" class="tl-te-sub" id="tlTeDelete">消す</button>
+   <span class="tl-te-spacer"></span>
+   <button type="button" id="tlTeCancel">やめる</button>
+   <button type="button" id="tlTeOk">決定</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+'use strict';
+const diagram=document.getElementById('diagram');
+const overlay=document.getElementById('tlTapEdit');
+const card=document.getElementById('tlTeCard');
+const label=document.getElementById('tlTeLabel');
+const help=document.getElementById('tlTeHelp');
+const naviImg=document.getElementById('tlTeNavi');
+const text=document.getElementById('tlTeText');
+if(!diagram||!overlay)return;
+let cur=null; /* {bi,ri,field,ta,el} */
+
+function parseKey(key){
+ const parts=(key||'').split('-');
+ if(parts.length<3)return null;
+ return {bi:Number(parts[0]),ri:Number(parts[1]),field:parts.slice(2).join('-')};
+}
+function findTextarea(bi,ri,field){
+ return document.querySelector('#blocks textarea[data-block="'+bi+'"][data-row="'+ri+'"][data-field="'+field+'"]');
+}
+function blockEntries(bi){
+ return Array.from(document.querySelectorAll('#blocks .thought-block')[bi]?.querySelectorAll('.entry')||[]);
+}
+function editorLabel(ta){
+ const blk=ta.closest('.thought-block');
+ const bt=blk?(blk.querySelector('.block-title')||{}).textContent||'':'';
+ const fieldEl=ta.closest('.field');
+ const fl=fieldEl?fieldEl.querySelector('label'):null;
+ const ft=fl?fl.textContent.trim():'';
+ return [bt.trim(),ft].filter(Boolean).join('｜')||'図に書く';
+}
+function blockHelpHtml(bi,ta){
+ const blk=document.querySelectorAll('#blocks .thought-block')[bi];
+ const helpEl=blk?blk.querySelector('.block-help'):null;
+ let html=helpEl?helpEl.innerHTML.trim():'';
+ if(!html)return ta.placeholder||'';
+ const a=(document.getElementById('lf-a')||{}).value||'';
+ const b=(document.getElementById('lf-b')||{}).value||'';
+ if(a.trim())html=html.replace(/Aだけ/g,a.trim()+'だけ');
+ if(b.trim())html=html.replace(/Bだけ/g,b.trim()+'だけ');
+ if(a.trim()&&b.trim())html=html.replace(/AとB/g,a.trim()+'と'+b.trim());
+ return html;
+}
+function openEditor(el){
+ const p=parseKey(el.dataset.diag);
+ if(!p)return false;
+ const ta=findTextarea(p.bi,p.ri,p.field);
+ if(!ta)return false;
+ cur={bi:p.bi,ri:p.ri,field:p.field,ta,el};
+ label.textContent=editorLabel(ta);
+ help.innerHTML=blockHelpHtml(p.bi,ta);
+ const guideNavi=document.getElementById('guideNavi');
+ if(guideNavi&&guideNavi.src){naviImg.src=guideNavi.src;naviImg.style.display='';}
+ else naviImg.style.display='none';
+ text.value=ta.value;
+ const entries=blockEntries(p.bi);
+ document.getElementById('tlTeUp').disabled=p.ri<=0;
+ document.getElementById('tlTeDown').disabled=p.ri>=entries.length-1;
+ const blk=document.querySelectorAll('#blocks .thought-block')[p.bi];
+ document.getElementById('tlTeAdd').style.display=blk&&blk.querySelector('.add-entry')?'':'none';
+ overlay.hidden=false;
+ const r=el.getBoundingClientRect();
+ const cardH=300;
+ let top=r.bottom+10;
+ if(top+cardH>window.innerHeight-10)top=Math.max(10,r.top-cardH-10);
+ card.style.top=top+'px';
+ text.focus();
+ const len=text.value.length;
+ try{text.setSelectionRange(len,len);}catch(e){}
+ return true;
+}
+function saveCurrent(){
+ if(!cur)return;
+ cur.ta.value=text.value;
+ cur.ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function closeEditor(save){
+ if(save&&cur){
+  saveCurrent();
+  const el=cur.el;
+  if(el){
+   el.classList.add('tl-diag-active');
+   setTimeout(()=>el.classList.remove('tl-diag-active'),900);
+  }
+ }
+ overlay.hidden=true;
+ cur=null;
+}
+function swapWith(otherRi){
+ if(!cur)return;
+ saveCurrent();
+ const a=blockEntries(cur.bi)[cur.ri];
+ const b=blockEntries(cur.bi)[otherRi];
+ if(!a||!b)return;
+ const tasA=Array.from(a.querySelectorAll('textarea[data-field]'));
+ const tasB=Array.from(b.querySelectorAll('textarea[data-field]'));
+ tasA.forEach((taA,i)=>{
+  const taB=tasB[i];if(!taB)return;
+  const tmp=taA.value;taA.value=taB.value;taB.value=tmp;
+  taA.dispatchEvent(new Event('input',{bubbles:true}));
+  taB.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ const el=document.querySelector('#diagram [data-diag="'+cur.bi+'-'+otherRi+'-'+cur.field+'"]');
+ if(el)openEditor(el);else closeEditor(false);
+}
+diagram.addEventListener('click',e=>{
+ const el=e.target.closest('[data-diag]');
+ if(!el)return;
+ if(openEditor(el)){e.stopPropagation();e.preventDefault();}
+},true);
+document.getElementById('tlTeOk').addEventListener('click',()=>closeEditor(true));
+document.getElementById('tlTeCancel').addEventListener('click',()=>closeEditor(false));
+document.getElementById('tlTeUp').addEventListener('click',()=>{if(cur&&cur.ri>0)swapWith(cur.ri-1);});
+document.getElementById('tlTeDown').addEventListener('click',()=>{if(cur)swapWith(cur.ri+1);});
+document.getElementById('tlTeAdd').addEventListener('click',()=>{
+ if(!cur)return;
+ saveCurrent();
+ const blk=document.querySelectorAll('#blocks .thought-block')[cur.bi];
+ const addBtn=blk?blk.querySelector('.add-entry'):null;
+ if(!addBtn)return;
+ const before=blockEntries(cur.bi).length;
+ addBtn.click();
+ setTimeout(()=>{
+  const el=document.querySelector('#diagram [data-diag="'+cur.bi+'-'+before+'-'+cur.field+'"]');
+  if(el)openEditor(el);else closeEditor(false);
+ },60);
+});
+document.getElementById('tlTeDelete').addEventListener('click',()=>{
+ if(!cur)return;
+ const entry=blockEntries(cur.bi)[cur.ri];
+ const rem=entry?entry.querySelector('[data-remove]'):null;
+ overlay.hidden=true;
+ const done=cur;cur=null;
+ if(rem)rem.click();
+});
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeEditor(true);});
+text.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeEditor(true);}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!overlay.hidden)closeEditor(false);
+});
+})();
+</script>
+<!-- === /THINK LAB 縦長対策＋図タップ直接入力＋右パネルなし（試作v4） === -->
 </body>
 </html>
