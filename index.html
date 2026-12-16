@@ -1146,7 +1146,7 @@ function renderBlock(b,bi){
  const rows=currentState.blocks[bi]||[];
  const th=blockTitleHelp(b,bi);const bTitle=th[0],bHelp=th[1];
  const entries=rows.map((row,ri)=>{
-  const fields=b.fields.map(f=>{const named=(activeTool.id==='compare'&&(f.id==='a'||f.id==='b')&&(currentState.labels[f.id]||'').trim())?currentState.labels[f.id].trim():f.label;const taId='ta-'+bi+'-'+ri+'-'+f.id;return '<div class="field"><label for="'+taId+'">'+rubify(named)+'</label><textarea id="'+taId+'" data-block="'+bi+'" data-row="'+ri+'" data-field="'+f.id+'" placeholder="'+escapeHtml(f.placeholder||'')+'">'+escapeHtml(row[f.id]||'')+'</textarea></div>';}).join('');
+  const fields=b.fields.map(f=>{const named=(activeTool.id==='compare'&&(f.id==='a'||f.id==='b')&&(currentState.labels[f.id]||'').trim())?currentState.labels[f.id].trim():f.label;const taId='ta-'+bi+'-'+ri+'-'+f.id;return '<div class="field"><label for="'+taId+'">'+rubify(named)+'</label><textarea id="'+taId+'" data-block="'+bi+'" data-row="'+ri+'" data-field="'+f.id+'" placeholder="'+escapeHtml((activeTool.id==='compare'&&(f.id==='a'||f.id==='b')&&(currentState.labels[f.id]||'').trim())?currentState.labels[f.id].trim()+'の特徴':(f.placeholder||''))+'">'+escapeHtml(row[f.id]||'')+'</textarea></div>';}).join('');
   return '<div class="entry"><div class="entry-top"><span class="entry-label">'+rubify(bTitle)+' '+String(ri+1).padStart(2,'0')+'</span>'+(b.repeat?'<button type="button" class="remove-entry" data-remove="'+bi+'" data-row="'+ri+'" aria-label="この項目を削除">削除</button>':'')+'</div>'+fields+'</div>';
  }).join('');
  const visual=visualOf(bi);
@@ -1683,6 +1683,7 @@ body.tl-font-large .guide-copy p{font-size:16px}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+function plainText(el){if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll('rt').forEach(n=>n.remove());return c.textContent||'';}
 
 /* 1. トースト通知 */
 let toastTimer=null;
@@ -1804,7 +1805,7 @@ function refreshResumeBar(){
  const items=[];
  const cardMap={};
  document.querySelectorAll('#toolGrid .tool-card[data-open]').forEach(c=>{
-  cardMap[c.dataset.open]=(c.querySelector('h3')||{}).textContent||c.dataset.open;
+  cardMap[c.dataset.open]=plainText(c.querySelector('h3'))||c.dataset.open;
  });
  try{
   for(let i=0;i<localStorage.length;i++){
@@ -1881,8 +1882,8 @@ if(splitWrap){
   '<div class="tl-sub-actions">'+
    '<button type="button" class="tl-mini-btn" id="tlPresentBtn">発表モード ⤢</button>'+
    '<button type="button" class="tl-mini-btn" id="tlCopyBtn">テキストコピー</button>'+
-   '<button type="button" class="tl-mini-btn" id="tlExportBtn">保存(.json)</button>'+
-   '<button type="button" class="tl-mini-btn" id="tlImportBtn">読込</button>'+
+   '<button type="button" class="tl-mini-btn" id="tlExportBtn" title="書いた内容をファイルに保存します">保存する</button>'+
+   '<button type="button" class="tl-mini-btn" id="tlImportBtn" title="保存したファイルを読みこみます">読みこむ</button>'+
   '</div>';
  splitWrap.insertAdjacentElement('beforebegin',viewBar);
 
@@ -1912,7 +1913,7 @@ function syncViewBar(){
 /* 発表モード */
 function openPresent(){
  const diag=$('diagram');if(!diag||!diag.innerHTML.trim())return;
- $('tlPresentTitle').textContent=($('editorName').textContent||'思考ツール')+($('topicInput').value?'：'+$('topicInput').value:'');
+ $('tlPresentTitle').textContent=(plainText($('editorName'))||'思考ツール')+($('topicInput').value?'：'+$('topicInput').value:'');
  const g=$('tlMetaGrade').value,c=$('tlMetaClass').value,n=$('tlMetaName').value;
  $('tlPresentMeta').textContent=[g?g+'年':'',c?c+'組':'',n].filter(Boolean).join(' ');
  $('tlPresentSheet').innerHTML=diag.innerHTML;
@@ -1926,23 +1927,23 @@ $('tlPresentModal').addEventListener('click',e=>{if(e.target===$('tlPresentModal
 /* テキストでコピー */
 if($('tlCopyBtn'))$('tlCopyBtn').addEventListener('click',async()=>{
  const lines=[];
- const title=($('paperTitle').textContent||'思考シート').replace(/\s+/g,' ').trim();
+ const title=(plainText($('paperTitle'))||'思考シート').replace(/\s+/g,' ').trim();
  lines.push('【'+title+'】');
  const meta=[$('tlMetaGrade').value?$('tlMetaGrade').value+'年':'',$('tlMetaClass').value?$('tlMetaClass').value+'組':'',$('tlMetaName').value,$('tlMetaDate').value].filter(Boolean).join(' ');
  if(meta)lines.push(meta);
  if($('topicInput').value.trim())lines.push('テーマ：'+$('topicInput').value.trim());
  document.querySelectorAll('#labelFields .label-field').forEach(lf=>{
-  const lb=(lf.querySelector('label')||{}).textContent||'';
+  const lb=plainText(lf.querySelector('label'));
   const val=(lf.querySelector('input')||{}).value||'';
   if(val.trim())lines.push(lb.trim()+'：'+val.trim());
  });
  document.querySelectorAll('#blocks .thought-block').forEach(blk=>{
-  const bt=(blk.querySelector('.block-title')||{}).textContent||'';
+  const bt=plainText(blk.querySelector('.block-title'));
   const entryLines=[];
   blk.querySelectorAll('.entry').forEach((en,idx)=>{
    const parts=[];
    en.querySelectorAll('.field').forEach(f=>{
-    const fl=(f.querySelector('label')||{}).textContent||'';
+    const fl=plainText(f.querySelector('label'));
     const fv=(f.querySelector('textarea')||{}).value||'';
     if(fv.trim())parts.push(fl.trim()+'：'+fv.trim());
    });
@@ -2000,7 +2001,7 @@ $('tlImportInput').addEventListener('change',e=>{
 function autoResize(ta){
  if(!ta)return;
  ta.style.height='auto';
- ta.style.height=Math.max(76,ta.scrollHeight)+'px';
+ ta.style.height=Math.max(46,ta.scrollHeight)+'px';
 }
 function clearDiagActive(){
  document.querySelectorAll('#diagram .tl-diag-active').forEach(el=>el.classList.remove('tl-diag-active'));
@@ -2299,12 +2300,13 @@ function findTextarea(bi,ri,field){
 function blockEntries(bi){
  return Array.from(document.querySelectorAll('#blocks .thought-block')[bi]?.querySelectorAll('.entry')||[]);
 }
+function plainText(el){if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll('rt').forEach(n=>n.remove());return c.textContent||'';}
 function editorLabel(ta){
  const blk=ta.closest('.thought-block');
- const bt=blk?(blk.querySelector('.block-title')||{}).textContent||'':'';
+ const bt=blk?plainText(blk.querySelector('.block-title')):'';
  const fieldEl=ta.closest('.field');
  const fl=fieldEl?fieldEl.querySelector('label'):null;
- const ft=fl?fl.textContent.trim():'';
+ const ft=fl?plainText(fl).trim():'';
  return [bt.trim(),ft].filter(Boolean).join('｜')||'図に書く';
 }
 function blockHelpHtml(bi,ta){
@@ -2438,5 +2440,320 @@ document.addEventListener('keydown',e=>{
 })();
 </script>
 <!-- === /THINK LAB 縦長対策＋図タップ直接入力＋右パネルなし（試作v4） === -->
+<!-- === THINK LAB 点検修正 2026-12-16：1画面表示・ふりがな・印刷・タッチ対象 === -->
+<style id="tl-fix-style">
+/* ふりがな：読みが漢字の幅を広げないよう、読みを漢字の真上に重ねて表示する */
+ruby{position:relative;display:inline-block;line-height:1;text-indent:0}
+ruby rt{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:.06em;white-space:nowrap;font-size:.5em;line-height:1.15;letter-spacing:0;text-align:center;pointer-events:none}
+body{line-height:1.75}
+.hero p,.section-head p,.guide-copy p,.block-help,.aside-card p,.tip-list li,.use-step span:last-child,.modal-intro,.modal-step p,.afterthought-head p,.afterthought-prompt p{line-height:1.85}
+.tool-card h3{line-height:1.65;padding-top:.32em}
+.tool-card p{line-height:1.85;padding-top:.3em}
+.tool-card-body{padding-top:15px}
+.category-label{line-height:1.7;padding-top:.3em}
+.quick-pick{padding-top:15px;min-height:58px}
+.quick-pick b{line-height:1.65}
+.quick-pick small{line-height:1.6}
+.quick-guide-head h2{line-height:1.6;padding-top:.3em}
+.quick-guide-head p{line-height:1.8;padding-top:.25em}
+.hero-note strong{line-height:1.65;padding-top:.3em}
+.hero-note p{line-height:1.85;padding-top:.25em}
+.editor-title h1{line-height:1.45;padding-top:.34em}
+.editor-title p{line-height:1.7;padding-top:.3em}
+.block-title{line-height:1.65;padding-top:.34em}
+.field label,.label-field label,.topic-field label{line-height:1.65;padding-top:.32em}
+.ztitle{line-height:1.65;padding-top:.36em}
+.step-text{line-height:1.65;padding-top:.3em}
+.tl-te-label{line-height:1.7;padding-top:.3em}
+.tl-te-help{line-height:1.8;padding-top:.28em}
+.modal h2,.guide-poster-head h1{line-height:1.55;padding-top:.32em}
+.aside-card h3,.afterthought-head h3{line-height:1.6;padding-top:.3em}
+.afterthought-prompt b{line-height:1.65;padding-top:.3em}
+.guide-route-title,.guide-poster-card h2{line-height:1.6;padding-top:.3em}
+.guide-poster-head p,.guide-route-step p,.guide-poster-card li,.guide-reflect-questions p{line-height:1.8}
+.guide-route-step strong{line-height:1.6;padding-top:.3em}
+.tl-ex-topic,.tl-ex-card h4{line-height:1.65;padding-top:.3em}
+.tl-ex-card ul{line-height:1.8}
+
+/* タッチ対象を44px以上に */
+.btn{min-height:44px;padding-top:12px;padding-bottom:6px;line-height:1.55}
+.tab{min-height:44px;padding:11px 15px 6px;line-height:1.55}
+.tl-chip{min-height:44px;padding:11px 14px 6px;line-height:1.55}
+.tl-mini-btn{min-height:44px;padding:10px 12px 6px;font-size:12.5px;line-height:1.55}
+.tl-move-btn{width:44px;height:44px}
+.back-link{min-height:44px;padding:8px 4px}
+.guide-toggle{min-height:44px;padding:9px 11px 6px;line-height:1.55}
+.step-btn{min-height:44px}
+.tl-today-btn{min-height:44px;padding:6px 11px}
+.tl-resume-chip{min-height:44px;padding:9px 14px 6px;line-height:1.55}
+.tl-search-clear{width:44px;height:44px;right:3px}
+.searchbox input{padding-right:54px}
+.modal-close{width:44px;height:44px}
+.remove-entry{min-height:44px;min-width:44px}
+.add-entry{min-height:44px}
+.tl-present-bar{position:sticky;top:0;z-index:2;background:rgba(18,28,44,.92);padding:6px 0}
+.tl-present-title{line-height:1.5}
+
+@media screen and (min-width:701px){
+ /* 編集画面の前置きを圧縮し、図がタブレット1画面に収まるようにする */
+ .wrap:has(.editor.active){padding-top:8px;padding-bottom:28px}
+ .editor-head{margin:0 0 6px;align-items:center}
+ .editor-head>div:first-child{display:flex;align-items:center;gap:12px;min-width:0}
+ .back-link{white-space:nowrap}
+ .editor-title{gap:9px;min-width:0}
+ .editor-title .tool-symbol{width:38px;height:38px;flex:none}
+ .editor-title h1{font-size:20px;white-space:nowrap}
+ .editor-title p{margin:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+ .action-buttons{flex:none}
+ .action-buttons .btn{padding-left:9px;padding-right:9px;font-size:12.5px;white-space:nowrap}
+ .guide-strip{padding:2px 12px;margin-bottom:6px;gap:10px}
+ .guide-strip img{width:30px;height:38px}
+ .guide-copy p{font-size:13px;margin:0}
+ .workbench{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:6px;padding:10px 14px;align-items:center}
+ .paper-heading{display:none}
+ .topic-field{grid-column:1;grid-row:1;margin:0;padding:3px 12px;min-height:46px}
+ .tl-meta-bar{grid-column:2;grid-row:1;margin:0;padding:1px 10px;flex-wrap:nowrap;gap:7px;min-height:46px}
+ .tl-meta-name{width:104px}
+ .tl-meta-date{width:92px}
+ .tl-meta-short{width:38px}
+ .tl-meta-group input{min-height:38px}
+ .label-fields{grid-column:1;grid-row:2;margin:0;gap:8px}
+ .label-fields[hidden]{display:none}
+ .label-field{padding:2px 12px;min-height:46px;display:flex;align-items:center;gap:10px;min-width:0}
+ .label-field label{flex:none;margin:0}
+ .label-field input{flex:1;min-width:0;padding:3px 2px}
+ .tl-view-bar{grid-column:2;grid-row:2;margin:0;padding:1px 6px;min-height:46px;position:static;flex-wrap:nowrap}
+ .step-strip{grid-column:1/-1;grid-row:3;margin:0;padding:3px 12px;min-height:46px}
+ .split-wrap,#blocks{grid-column:1/-1;grid-row:3}
+ .workbench:has(.step-strip:not([hidden])) .split-wrap,.workbench:has(.step-strip:not([hidden])) #blocks{grid-row:4}
+ .save-state{grid-column:1/-1;grid-row:5;margin:0}
+ .workbench:has(.step-strip:not([hidden])) .save-state{grid-row:6}
+ .afterthought{grid-column:1/-1;grid-row:6;margin-top:8px}
+ .workbench:has(.step-strip:not([hidden])) .afterthought{grid-row:7}
+ .diagram-panel{position:static;max-height:none;overflow:visible;padding:6px}
+ .diagram-head{display:none}
+ .diagram-panel:after{display:none}
+ #diagram{display:flex;flex-direction:column;align-items:center}
+ #diagram .stage{margin:0 auto;flex:none}
+ #diagram .stage-stack{width:100%;display:flex;flex-direction:column;align-items:center}
+ #diagram .y-summary{width:min(760px,100%)}
+ #diagram .extra-thoughts{width:100%}
+ /* 図のない表型ツールも1画面に寄せる */
+ #blocks{gap:10px}
+ .thought-block{padding:10px 12px}
+ .block-head{margin-bottom:6px}
+ .entry{padding:7px 9px}
+ .entry-top{margin-bottom:2px;min-height:30px}
+ .field textarea{min-height:46px;padding:6px 8px}
+ .add-entry{margin-top:7px;padding:9px 13px}
+ .blocks.layout-matrix{grid-template-columns:1fr 1fr}
+ .blocks.layout-table .entry{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:start}
+ .blocks.layout-table .entry-top{grid-column:1/-1}
+ .blocks.layout-diamond .entry-grid{max-width:980px}
+ .blocks.layout-diamond .entry{min-height:0;padding-right:102px;position:relative}
+ .blocks.layout-diamond .entry-label{display:none}
+ .blocks.layout-diamond .entry-top{min-height:0;margin:0}
+ .blocks.layout-diamond .tl-entry-controls{position:absolute;right:5px;top:50%;transform:translateY(-50%)}
+ .blocks.layout-diamond .entry .field textarea{min-height:42px;max-height:58px}
+ .topbar-inner{padding-top:6px;padding-bottom:6px}
+ .field textarea{line-height:1.45}
+ .blocks.layout-matrix .entry-grid{grid-template-columns:1fr 1fr}
+ .blocks.layout-table{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+ .blocks.layout-table .entry-grid{grid-template-columns:1fr 1fr}
+ .blocks.layout-table .thought-block:nth-child(2) .entry-grid{grid-template-columns:1fr}
+ .blocks.layout-table .thought-block:nth-child(2) .entry{grid-template-columns:1fr}
+ .blocks.layout-matrix .entry,.blocks.layout-columns .entry{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
+ .blocks.layout-matrix .entry-top,.blocks.layout-columns .entry-top{grid-column:2;grid-row:1}
+ .blocks.layout-matrix .field,.blocks.layout-columns .field{display:contents}
+ .blocks.layout-matrix .field label,.blocks.layout-columns .field label{grid-column:1;grid-row:1;align-self:center;margin:0}
+ .blocks.layout-matrix .field textarea,.blocks.layout-columns .field textarea{grid-column:1/-1;grid-row:2}
+ .blocks.layout-diamond .field label{display:none}
+ .blocks.layout-matrix .entry-label,.blocks.layout-columns .entry-label{display:none}
+ .editor-aside{margin-top:12px}
+}
+@media screen and (max-width:700px){
+ .tl-view-bar{position:static}
+ .tl-mini-btn{padding-left:10px;padding-right:10px}
+ .topbar-inner{flex-wrap:wrap;row-gap:4px}
+ .brand-sub{display:none}
+ .top-actions{flex-wrap:wrap}
+ .top-actions .btn{white-space:nowrap}
+}
+
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ .workbench{display:block!important;padding:0!important}
+ .paper-heading{display:block!important;padding-bottom:3mm;margin-bottom:3mm}
+ .paper-heading h2{font-size:17pt;margin:1mm 0}
+ .tl-meta-bar{margin:0 0 3mm!important}
+ .topic-field{display:flex!important;align-items:center;gap:4mm;margin:0 0 3mm!important;padding:2mm 3mm!important}
+ .topic-field label{flex:none}
+ .label-fields{display:flex!important;gap:3mm;margin:0 0 3mm!important}
+ .label-fields[hidden]{display:none!important}
+ .label-field{flex:1;display:flex!important;align-items:center;gap:3mm;padding:2mm 3mm!important}
+ .label-field label{flex:none;margin:0!important}
+ .label-field input{flex:1}
+ .split-wrap{display:block!important}
+ .diagram-panel{border:0!important;padding:0!important;max-height:none!important;overflow:visible!important}
+ .diagram-head{display:none!important}
+ .diagram-panel:after{display:none!important}
+ #diagram{display:flex;flex-direction:column;align-items:center}
+ #diagram .stage{margin:0 auto}
+ #diagram .stage-stack{width:100%;display:flex;flex-direction:column;align-items:center}
+ #diagram .y-summary{width:100%}
+ .thought-block{padding:2.5mm!important;margin-bottom:2.5mm!important}
+ .block-head{margin-bottom:1.5mm!important}
+ .entry{min-height:0!important;padding:2mm!important}
+ .entry-top{display:none!important}
+ .field textarea{min-height:14mm!important;height:auto!important;line-height:1.5!important;background:none!important;border:1px solid #ccc!important;padding:1.5mm!important}
+ .entry-grid{gap:2mm!important}
+ .blocks.layout-matrix{grid-template-columns:1fr 1fr}
+ .blocks.layout-table .entry{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2mm}
+ .afterthought{margin-top:3mm!important;padding:3mm 4mm!important;break-inside:auto!important}
+ .afterthought-head{margin-bottom:2mm!important}
+ .afterthought-prompt{padding:2mm!important;break-inside:avoid}
+ .afterthought-foot{margin-top:2mm!important;padding-top:2mm!important}
+ input::placeholder,textarea::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
+ #diagram :empty::after{content:''!important}
+ .zval[data-ph]:empty::after{content:''!important}
+ .paper-heading{padding-bottom:2mm!important;margin-bottom:2mm!important}
+ .paper-heading h2{font-size:15pt!important}
+ .paper-heading p{font-size:8.5pt!important;line-height:1.5!important}
+ .tl-meta-bar,.topic-field,.label-fields{margin-bottom:2mm!important}
+ .label-field label,.topic-field label{white-space:nowrap}
+ .block-help,.diagram-caption{display:none!important}
+ .field textarea{min-height:11mm!important}
+ .tl-diag-active{outline:none!important;box-shadow:none!important;background:transparent!important}
+ .blocks.layout-diamond .field label{display:none!important}
+ .afterthought{padding:2.5mm 3.5mm!important}
+ .afterthought-head h3{font-size:11.5pt!important;margin:0!important}
+ .afterthought-head p{font-size:8pt!important;line-height:1.5!important}
+ .thought-progress{padding:1.5mm 3mm!important}
+ .thought-progress strong{font-size:15pt!important}
+ .afterthought-prompt b{font-size:8.5pt!important}
+ .afterthought-prompt p{font-size:8pt!important;line-height:1.45!important}
+ .afterthought-foot{font-size:7.5pt!important}
+ .topic-field,.label-field{padding:1.5mm 2.5mm!important}
+ .thought-block{padding:2mm!important;margin-bottom:2mm!important}
+ .entry{padding:1.5mm!important}
+ .block-title{font-size:10.5pt!important}
+ .field label{font-size:8pt!important;line-height:1.45!important}
+ .field textarea{min-height:10mm!important}
+ .afterthought-prompts{gap:2mm!important}
+ .blocks{display:grid;gap:2mm}
+ .blocks.layout-columns{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .blocks.layout-table{grid-template-columns:minmax(0,1fr) 58mm;align-items:start}
+ .blocks.layout-table .entry-grid{grid-template-columns:1fr 1fr}
+ .blocks.layout-table .thought-block:nth-child(2) .entry-grid{grid-template-columns:1fr}
+ .blocks.layout-table .thought-block:nth-child(2) .entry{grid-template-columns:1fr}
+ .blocks.layout-matrix .entry-grid{grid-template-columns:1fr 1fr}
+ body.handwrite-printing .entry-top{display:none!important}
+ body.handwrite-printing .field textarea{min-height:30mm!important}
+}
+</style>
+<script>
+(function(){
+'use strict';
+var diag=document.getElementById('diagram');
+var editor=document.getElementById('editorView');
+if(!diag||!editor)return;
+var raf=0;
+function fitStage(container,availH){
+ var stage=container.querySelector('.stage');
+ if(!stage)return;
+ var child=container.firstElementChild;
+ if(child){child.style.transform='';}
+ container.style.height='';
+ stage.style.width='';
+ var guard=0;
+ while(guard++<4){
+  var h=container.getBoundingClientRect().height;
+  if(h<=availH+1)break;
+  var w=stage.getBoundingClientRect().width;
+  var nw=Math.max(380,Math.floor(w*availH/h*0.995));
+  if(nw>=w-1)break;
+  stage.style.width=nw+'px';
+ }
+ var h2=container.getBoundingClientRect().height;
+ if(h2>availH+1&&child){
+  var scale=Math.max(0.35,availH/h2);
+  child.style.transformOrigin='top center';
+  child.style.transform='scale('+scale+')';
+  container.style.height=(h2*scale)+'px';
+ }
+}
+function fit(){
+ raf=0;
+ if(window.innerWidth<701||window.innerHeight<560)return;
+ if(!editor.classList.contains('active'))return;
+ if(!diag.querySelector('.stage'))return;
+ var top=diag.getBoundingClientRect().top+window.scrollY;
+ var avail=window.innerHeight-top-12;
+ if(avail<260)avail=260;
+ fitStage(diag,avail);
+}
+function queue(){if(!raf)raf=requestAnimationFrame(fit);}
+new MutationObserver(queue).observe(diag,{childList:true});
+new MutationObserver(queue).observe(editor,{attributes:true,attributeFilter:['class']});
+window.addEventListener('resize',queue);
+window.addEventListener('hashchange',function(){setTimeout(queue,60);});
+queue();
+
+/* 発表モード：図全体が画面に収まる大きさにする */
+var present=document.getElementById('tlPresentModal');
+var sheet=document.getElementById('tlPresentSheet');
+function fitPresent(){
+ if(!present||!present.classList.contains('open'))return;
+ var bar=present.querySelector('.tl-present-bar');
+ var avail=window.innerHeight-(bar?bar.getBoundingClientRect().height:60)-64;
+ if(avail<260)avail=260;
+ sheet.style.display='flex';sheet.style.flexDirection='column';sheet.style.alignItems='center';
+ fitStage(sheet,avail);
+}
+if(present&&sheet){
+ new MutationObserver(function(){requestAnimationFrame(fitPresent);}).observe(present,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(function(){requestAnimationFrame(fitPresent);}).observe(sheet,{childList:true});
+ window.addEventListener('resize',function(){requestAnimationFrame(fitPresent);});
+}
+
+/* 印刷：図を1ページに収まる大きさにし、入力欄は内容が見える高さにする */
+var printStageWidth=null;
+window.addEventListener('beforeprint',function(){
+ var stage=diag.querySelector('.stage');
+ if(stage){
+  printStageWidth=stage.style.width;
+  var child=diag.firstElementChild;
+  if(child)child.style.transform='';
+  diag.style.height='';
+  stage.style.width='';
+  var maxH=118*96/25.4; /* 118mm：振り返りまで1ページに収める */
+  var guard=0;
+  while(guard++<4){
+   var h=diag.getBoundingClientRect().height;
+   if(h<=maxH)break;
+   var w=stage.getBoundingClientRect().width;
+   var nw=Math.max(320,Math.floor(w*maxH/h*0.995));
+   if(nw>=w-1)break;
+   stage.style.width=nw+'px';
+  }
+ }
+ document.querySelectorAll('#blocks textarea').forEach(function(ta){
+  if(document.body.classList.contains('handwrite-printing'))return;
+  if(!ta.value.trim()){ta.style.minHeight='';return;}
+  var need=Math.ceil(ta.scrollHeight*0.2646)+4;
+  ta.style.minHeight=Math.min(60,Math.max(14,need))+'mm';
+ });
+});
+window.addEventListener('afterprint',function(){
+ var stage=diag.querySelector('.stage');
+ if(stage&&printStageWidth!==null)stage.style.width=printStageWidth;
+ printStageWidth=null;
+ document.querySelectorAll('#blocks textarea').forEach(function(ta){ta.style.minHeight='';});
+ queue();
+});
+})();
+</script>
+<!-- === /THINK LAB 点検修正 2026-12-16 === -->
+
 </body>
 </html>
